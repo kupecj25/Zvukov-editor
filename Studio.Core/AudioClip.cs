@@ -30,7 +30,7 @@ public sealed record AudioClip(float[] Samples)
             reader.BaseStream.Position = next;
         }
         if (format != 1 || channels != 1 || rate != Rate || bits != 16 || data == null || data.Length % 2 != 0)
-            throw new InvalidDataException("Prímý import vyžaduje mono PCM WAV 44,1 kHz / 16 bit. Pro ostatní soubory nastavte FFmpeg.");
+            throw new InvalidDataException("Přímý import vyžaduje mono PCM WAV 44,1 kHz / 16 bit. Pro ostatní soubory nastavte FFmpeg.");
         var samples = new float[data.Length / 2];
         for (int i = 0; i < samples.Length; i++) samples[i] = BitConverter.ToInt16(data, i * 2) / 32768f;
         return new(samples);
@@ -49,7 +49,7 @@ public sealed record AudioClip(float[] Samples)
     public AudioClip Edit(double start, double end, double gain, bool reverse, double fadeIn, double fadeOut)
     {
         if (!double.IsFinite(start) || !double.IsFinite(end) || start < 0 || end <= start || end > Duration + .001)
-            throw new ArgumentException("Výber musí ležet v nahrávce a konec musí být za zacátkem.");
+            throw new ArgumentException("Výběr musí ležet v nahrávce a konec musí být za začátkem.");
         int first = Math.Clamp((int)(start * Rate), 0, Samples.Length);
         int last = Math.Clamp((int)(end * Rate), first, Samples.Length);
         var result = Samples[first..last];
@@ -88,7 +88,7 @@ public sealed class BeatPattern
     public AudioClip Render()
     {
         if (Bpm is < 40 or > 240 || Bars is < 1 or > 32 || Steps.Length != 6 || Steps.Any(r => r.Length != 16))
-            throw new InvalidDataException("Neplatný beat: tempo 40–240, délka 1–32 taktu, 6 × 16 kroku.");
+            throw new InvalidDataException("Neplatný beat: tempo 40–240, délka 1–32 taktů, 6 × 16 kroků.");
         double step = 60.0 / Bpm / 4;
         var output = new float[(int)Math.Round(Bars * 16 * step * AudioClip.Rate)];
         var sounds = Enumerable.Range(0, 6).Select(Synthesize).ToArray();

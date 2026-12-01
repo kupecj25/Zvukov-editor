@@ -1,4 +1,6 @@
 @echo off
-powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1" -Runtime win-x64
+set "Z18_RUNTIME=win-x64"
+if /i "%PROCESSOR_ARCHITECTURE%"=="ARM64" set "Z18_RUNTIME=win-arm64"
+powershell -NoProfile -ExecutionPolicy Bypass -File "%~dp0build.ps1" -Runtime %Z18_RUNTIME%
 if errorlevel 1 exit /b 1
-start "" "%TEMP%\Z18-build\win-x64\Z18.Studio.exe"
+start "" "%TEMP%\Z18-build\%Z18_RUNTIME%\Z18.Studio.exe"

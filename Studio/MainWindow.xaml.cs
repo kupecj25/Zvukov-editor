@@ -18,6 +18,7 @@ public partial class MainWindow : Window
     readonly string settingsPath = System.IO.Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Z18.Studio", "settings.json");
     readonly MediaPlayer player = new(), deckA = new(), deckB = new();
     readonly List<MediaPlayer> padPlayers = [];
+    readonly List<string> padPaths = [];
     readonly ToggleButton[,] cells = new ToggleButton[6, 16];
     readonly List<(AudioClip Clip, Slider Gain)> stems = [];
     readonly List<TextBox> keyBoxes = [];
@@ -68,13 +69,13 @@ public partial class MainWindow : Window
             int instrument = row;
             var pad = new Button { Content = BeatPattern.Names[row] }; pad.Click += (_, _) => Guard(() => PlayPad(instrument)); Pads.Children.Add(pad);
             var sound = BeatPattern.Synthesize(row); string path = System.IO.Path.Combine(temp, $"pad-{row}.wav"); sound.WriteWave(path);
-            var media = new MediaPlayer(); media.Open(new Uri(path)); padPlayers.Add(media);
+            var media = new MediaPlayer(); padPaths.Add(path); padPlayers.Add(media);
         }
         cells[0, 0].IsChecked = cells[0, 8].IsChecked = cells[1, 4].IsChecked = cells[1, 12].IsChecked = true;
         for (int i = 0; i < 16; i += 2) cells[2, i].IsChecked = true;
         deckA.MediaEnded += (_, _) => DeckEnded(deckA, true);
         deckB.MediaEnded += (_, _) => DeckEnded(deckB, false);
-        foreach (var media in new[] { player, deckA, deckB }.Concat(padPlayers)) media.MediaFailed += (_, e) => Status.Text = "Prehrávání selhalo: " + e.ErrorException.Message;
+        foreach (var media in new[] { player, deckA, deckB }.Concat(padPlayers)) media.MediaFailed += (_, e) => Status.Text = "Nelze přehrát zvuk. Zkontrolujte výstupní zvukové zařízení Windows. Podrobnosti: " + e.ErrorException.Message;
         Closed += (_, _) => { separation?.Cancel(); player.Close(); deckA.Close(); deckB.Close(); foreach (var p in padPlayers) p.Close(); try { Directory.Delete(temp, true); } catch (IOException) { } };
         ready = true; ApplyTheme(); ApplyLayout(); Crossfade(this, new RoutedPropertyChangedEventArgs<double>(0, .5));
     }
@@ -85,7 +86,7 @@ public partial class MainWindow : Window
     }
     async Task Work(Func<Task> action)
     {
-        if (busy) { Status.Text = "Pockejte na dokoncení aktuální operace."; return; }
+        if (busy) { Status.Text = "Počkejte na dokončení aktuální operace."; return; }
         busy = true;
         try { await action(); } catch (OperationCanceledException) { Status.Text = "Zpracování zrušeno."; }
         catch (Exception ex) { Status.Text = "Chyba: " + ex.Message; }
@@ -115,14 +116,14 @@ public partial class MainWindow : Window
         string? path = PickAudio(); if (path == null) return;
         Status.Text = "Importuji zvuk…";
         var audio = await AudioFiles.Import(path, Ffmpeg.Text, temp);
-        SetClip(audio, System.IO.Path.GetFileName(path), true); Status.Text = "Skladba nactena.";
+        SetClip(audio, System.IO.Path.GetFileName(path), true); Status.Text = "Skladba načtena.";
     });
     void Play(AudioClip audio)
     {
         player.Close();
         if (previewPath != null) { try { File.Delete(previewPath); } catch (IOException) { } }
         previewPath = System.IO.Path.Combine(temp, Guid.NewGuid() + ".wav"); audio.WriteWave(previewPath);
-        player.Open(new Uri(previewPath)); player.Volume = .8; player.Play(); Status.Text = "Prehrávání…";
+        player.Open(new Uri(previewPath)); player.Volume = .8; player.Play(); Status.Text = "Přehrávání…";
     }
     void Export(AudioClip audio)
     {
@@ -157,14 +158,14 @@ public partial class MainWindow : Window
     BeatPattern Pattern()
     {
         double bpm = Number(Bpm, 40, 240), bars = Number(Bars, 1, 32);
-        if (bpm % 1 != 0 || bars % 1 != 0) throw new ArgumentException("Tempo a pocet taktu zadejte jako celé císlo.");
+        if (bpm % 1 != 0 || bars % 1 != 0) throw new ArgumentException("Tempo a počet taktů zadejte jako celé číslo.");
         var p = new BeatPattern { Bpm = (int)bpm, Bars = (int)bars };
         for (int row = 0; row < 6; row++) for (int col = 0; col < 16; col++) p.Steps[row][col] = cells[row, col].IsChecked == true;
         return p;
     }
     void PlayBeat(object sender, RoutedEventArgs e) => Guard(() => Play(Pattern().Render()));
     void ExportBeat(object sender, RoutedEventArgs e) => Guard(() => Export(Pattern().Render()));
-    void BeatToEditor(object sender, RoutedEventArgs e) => Guard(() => { SetClip(Pattern().Render(), "Muj beat", true); Tabs.SelectedIndex = 0; });
+    void BeatToEditor(object sender, RoutedEventArgs e) => Guard(() => { SetClip(Pattern().Render(), "Můj beat", true); Tabs.SelectedIndex = 0; });
     void ClearBeat(object sender, RoutedEventArgs e) { foreach (var cell in cells) cell.IsChecked = false; }
     void SaveBeat(object sender, RoutedEventArgs e) => Guard(() =>
     {
@@ -180,19 +181,19 @@ public partial class MainWindow : Window
     });
     async Task LoadDeck(bool a) => await Work(async () =>
     {
-        string? path = PickAudio(); if (path == null) return; Status.Text = "Nacítám deck…";
+        string? path = PickAudio(); if (path == null) return; Status.Text = "Načítám deck…";
         var audio = await AudioFiles.Import(path, Ffmpeg.Text, temp);
         var media = a ? deckA : deckB; media.Close();
         string target = System.IO.Path.Combine(temp, a ? "deck-a.wav" : "deck-b.wav"); audio.WriteWave(target); media.Open(new Uri(target));
         if (a) { aPlaying = false; aLoaded = true; DeckAInfo.Text = System.IO.Path.GetFileName(path); }
         else { bPlaying = false; bLoaded = true; DeckBInfo.Text = System.IO.Path.GetFileName(path); }
-        Status.Text = "Deck pripraven.";
+        Status.Text = "Deck připraven.";
     });
     async void LoadA(object s, RoutedEventArgs e) => await LoadDeck(true);
     async void LoadB(object s, RoutedEventArgs e) => await LoadDeck(false);
     void Toggle(bool a)
     {
-        if (!(a ? aLoaded : bLoaded)) { Status.Text = "Nejprve nactete skladbu do decku."; return; }
+        if (!(a ? aLoaded : bLoaded)) { Status.Text = "Nejprve načtete skladbu do decku."; return; }
         var media = a ? deckA : deckB; bool playing = a ? aPlaying : bPlaying;
         if (playing) media.Pause(); else media.Play();
         if (a) aPlaying = !playing; else bPlaying = !playing;
@@ -211,10 +212,10 @@ public partial class MainWindow : Window
         if (!ready) return;
         deckA.Volume = Math.Cos(Crossfader.Value * Math.PI / 2); deckB.Volume = Math.Sin(Crossfader.Value * Math.PI / 2);
     }
-    void PlayPad(int i) { padPlayers[i].Position = TimeSpan.Zero; padPlayers[i].Play(); }
+    void PlayPad(int i) { padPlayers[i].Close(); padPlayers[i].Open(new Uri(padPaths[i])); padPlayers[i].Play(); }
     void StopAll(object s, RoutedEventArgs e)
     {
-        player.Stop(); deckA.Stop(); deckB.Stop(); foreach (var p in padPlayers) p.Stop(); aPlaying = bPlaying = false; Status.Text = "Prehrávání zastaveno.";
+        player.Stop(); deckA.Stop(); deckB.Stop(); foreach (var p in padPlayers) p.Stop(); aPlaying = bPlaying = false; Status.Text = "Přehrávání zastaveno.";
     }
     void OnKey(object sender, KeyEventArgs e)
     {
@@ -235,7 +236,7 @@ public partial class MainWindow : Window
             await AudioFiles.Run(python, ["-m", "demucs", "-n", "htdemucs_6s", "-d", "cpu", "-o", output, path], separation.Token,
                 line => Dispatcher.BeginInvoke(() => { SeparationLog.AppendText(line + Environment.NewLine); if (SeparationLog.Text.Length > 12000) SeparationLog.Text = SeparationLog.Text[^10000..]; SeparationLog.ScrollToEnd(); }));
             var files = Directory.GetFiles(output, "*.wav", SearchOption.AllDirectories);
-            if (files.Length == 0) throw new InvalidDataException("Demucs nevytvoril žádné stopy.");
+            if (files.Length == 0) throw new InvalidDataException("Demucs nevytvořil žádné stopy.");
             var loaded = new List<(AudioClip Clip, string Name)>();
             foreach (var file in files) loaded.Add((await AudioFiles.Import(file, ffmpeg, temp, separation.Token), System.IO.Path.GetFileNameWithoutExtension(file)));
             stems.Clear(); Stems.Children.Clear();
@@ -246,7 +247,7 @@ public partial class MainWindow : Window
                 var slider = new Slider { Minimum = 0, Maximum = 1.5, Value = 1, TickFrequency = .1, ToolTip = "Hlasitost stopy, 0 = ztlumit" };
                 row.Children.Add(slider); stems.Add((item.Clip, slider)); Stems.Children.Add(row);
             }
-            Status.Text = $"Hotovo: {stems.Count} oddelených stop.";
+            Status.Text = $"Hotovo: {stems.Count} oddělených stop.";
         }
         finally { SeparateButton.IsEnabled = true; separation.Dispose(); separation = null; }
     });
@@ -254,7 +255,7 @@ public partial class MainWindow : Window
     AudioClip Mix() => AudioClip.Mix(stems.Select(s => s.Clip).ToArray(), stems.Select(s => s.Gain.Value).ToArray());
     void PlayMix(object s, RoutedEventArgs e) => Guard(() => Play(Mix()));
     void ExportMix(object s, RoutedEventArgs e) => Guard(() => Export(Mix()));
-    void MixToEditor(object s, RoutedEventArgs e) => Guard(() => { SetClip(Mix(), "Mix oddelených stop", true); Tabs.SelectedIndex = 0; });
+    void MixToEditor(object s, RoutedEventArgs e) => Guard(() => { SetClip(Mix(), "Mix oddělených stop", true); Tabs.SelectedIndex = 0; });
     void ThemeChanged(object s, RoutedEventArgs e) { if (ready) ApplyTheme(); }
     void ApplyTheme()
     {

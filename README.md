@@ -72,3 +72,7 @@ Nejde o plnohodnotnou DAW: chybí vícestopá časová osa, VST pluginy, nahráv
 ## Git
 
 Commity používají standardní zprávy `feat:`, `fix:`, `docs:` a `chore:`. Výstupy, uživatelská nastavení a importované skladby nepatří do repozitáře. Projekt zachovává původní licenci v souboru `LICENSE`.
+
+## Overeni sestaveni
+
+Na Windows byly uspesne publikovany samostatne verze win-x64 a win-arm64. Proslo 10 kontrol vcetne skutecneho MP3 importu, chyb FFmpeg a zruseni procesu. Na desktopu bylo overeno otevreni okna, prenos beatu do editoru, waveform, normalizace, svetly rezim a leva navigace. Desktop nemel dostupny vystup pro MediaPlayer (0xC00D11BA), proto poslech a soubezny zvuk DJ decku zustavaji k rucnimu overeni na PC se zvukovym vystupem.
