@@ -1,17 +1,21 @@
-﻿# Z18 – Zvukový editor
+## Download / Release
+
+Download one standalone EXE from [GitHub Releases](https://github.com/kupecj25/Zvukov-editor/releases/latest): `Z18-Studio-win-x64.exe` for normal Intel/AMD Windows PCs, or `Z18-Studio-win-arm64.exe` for Windows ARM. No .NET installation is needed. Native runtime files extract automatically to a temporary directory on first launch. FFmpeg for MP3 import and Python/Demucs for AI separation remain optional external dependencies configured in Settings. The executables are not code-signed.
+
+# Z18 – Zvukový editor
 
 Školní projekt v C# pro Windows: editor zvuku, beatové studio, DJ stůl a rozhraní pro oddělování nástrojů pomocí Demucs.
 
-## Spuštění
+## Build from source
 
 Vyžaduje Windows 10/11 a .NET 10 SDK. V kořeni projektu spusťte:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build.ps1 -Runtime win-x64
-& "$env:TEMP\Z18-build\win-x64\Z18.Studio.exe"
+& "$env:TEMP\Z18-build\single\win-x64\Z18.Studio.exe"
 ```
 
-Na počítači s ARM procesorem použijte `-Runtime win-arm64`. Publikovaná složka obsahuje také .NET runtime; na cílovém počítači pak SDK není potřeba. Zkopírujte celou složku, ne jen EXE. Výstupy sestavení jsou v `%TEMP%\Z18-build`, nikoli ve zdrojovém repozitáři.
+Na počítači s ARM procesorem použijte `-Runtime win-arm64`. Publikovany EXE obsahuje aplikaci i .NET runtime. Staci prenest jediny soubor EXE; SDK ani instalace .NET nejsou potreba. Výstupy sestavení jsou v `%TEMP%\Z18-build`, nikoli ve zdrojovém repozitáři.
 
 Pro rychlé spuštění během vývoje:
 
