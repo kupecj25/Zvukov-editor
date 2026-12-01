@@ -1,72 +1,114 @@
-<Window x:Class="Z18.Studio.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Z18 • Audio Studio" Width="1180" Height="790" MinWidth="940" MinHeight="650" Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="14" PreviewKeyDown="OnKey">
+<Window x:Class="Z18.Studio.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Z18 • Audio Studio" Width="1240" Height="820" MinWidth="960" MinHeight="660" Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="14" PreviewKeyDown="OnKey">
 <Window.Resources>
  <SolidColorBrush x:Key="Bg" Color="#10141C"/><SolidColorBrush x:Key="Panel" Color="#1A2130"/><SolidColorBrush x:Key="Ink" Color="#EDF2FA"/><SolidColorBrush x:Key="Muted" Color="#99A9C0"/><SolidColorBrush x:Key="Line" Color="#334158"/>
- <Style TargetType="Button"><Setter Property="Background" Value="#2864DB"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="15,9"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/></Style>
- <Style TargetType="TextBox"><Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="Padding" Value="8"/><Setter Property="Margin" Value="0,4,12,12"/><Setter Property="MinWidth" Value="80"/></Style>
+ <Style TargetType="Button">
+  <Setter Property="Background" Value="#2864DB"/><Setter Property="Foreground" Value="White"/><Setter Property="Padding" Value="15,9"/><Setter Property="Margin" Value="0,0,8,8"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Cursor" Value="Hand"/>
+  <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button">
+   <Border x:Name="B" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border>
+   <ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="B" Property="Opacity" Value="0.85"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter TargetName="B" Property="Opacity" Value="0.45"/></Trigger></ControlTemplate.Triggers>
+  </ControlTemplate></Setter.Value></Setter>
+ </Style>
+ <Style x:Key="Ghost" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Style>
+ <Style TargetType="TextBox"><Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="CaretBrush" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="Padding" Value="8"/><Setter Property="Margin" Value="0,4,12,12"/><Setter Property="MinWidth" Value="80"/></Style>
  <Style TargetType="TextBlock"><Setter Property="Margin" Value="0,0,0,8"/></Style>
  <Style TargetType="CheckBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Margin" Value="0,8,16,12"/></Style>
-  <Style TargetType="TabItem">
+ <Style TargetType="ListBox"><Setter Property="Background" Value="{DynamicResource Panel}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/></Style>
+ <Style TargetType="TabItem">
   <Setter Property="Padding" Value="18,12"/><Setter Property="FontWeight" Value="SemiBold"/>
   <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
   <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="TabItem">
-   <Border x:Name="TabBorder" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="6,6,0,0"><ContentPresenter ContentSource="Header"/></Border>
-   <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Panel}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Panel}"/></Trigger></ControlTemplate.Triggers>
+   <Border x:Name="TabBorder" Background="Transparent" Padding="{TemplateBinding Padding}" CornerRadius="6"><ContentPresenter ContentSource="Header"/></Border>
+   <ControlTemplate.Triggers><Trigger Property="IsSelected" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="#2864DB"/><Setter Property="Foreground" Value="White"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Panel}"/></Trigger></ControlTemplate.Triggers>
   </ControlTemplate></Setter.Value></Setter>
  </Style>
  <Style TargetType="GroupBox"><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="BorderBrush" Value="{DynamicResource Line}"/><Setter Property="Padding" Value="16"/><Setter Property="Margin" Value="0,10,0,12"/></Style>
 </Window.Resources>
-<DockPanel Margin="28">
- <Grid DockPanel.Dock="Top" Margin="0,0,0,22"><StackPanel><TextBlock Text="Z18 / AUDIO STUDIO" FontSize="26" FontWeight="Bold"/><TextBlock Text="Váš prostor pro zvuk, rytmus a živý mix." Foreground="{DynamicResource Muted}"/></StackPanel><TextBlock HorizontalAlignment="Right" Text="ŠKOLNÍ PROJEKT  /  C#" Foreground="{DynamicResource Muted}" VerticalAlignment="Center"/></Grid>
- <Border DockPanel.Dock="Bottom" Background="{DynamicResource Panel}" Padding="12" Margin="0,14,0,0"><DockPanel><Button DockPanel.Dock="Right" Content="Zastavit vše" Click="StopAll" Margin="10,0,0,0"/><TextBlock x:Name="Status" Text="Připraveno. Začněte importem skladby nebo vytvořte beat." TextWrapping="Wrap" VerticalAlignment="Center" Margin="0"/></DockPanel></Border>
+<DockPanel Margin="24">
+ <Grid DockPanel.Dock="Top" Margin="0,0,0,16">
+  <StackPanel><TextBlock Text="Z18 / AUDIO STUDIO" FontSize="26" FontWeight="Bold"/><TextBlock Text="Editor, beaty, DJ stůl a oddělení nástrojů. Vše běží lokálně." Foreground="{DynamicResource Muted}"/></StackPanel>
+  <WrapPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+   <Button Content="Otevřít projekt" Click="LoadProject" Style="{StaticResource Ghost}"/>
+   <Button Content="Uložit projekt" Click="SaveProject" Style="{StaticResource Ghost}"/>
+   <Button x:Name="WorkspaceButton" Content="Vlastní rozložení" Click="ToggleWorkspace" Style="{StaticResource Ghost}"/>
+   <Button Content="Výchozí rozložení" Click="ResetLayout" Style="{StaticResource Ghost}"/>
+  </WrapPanel>
+ </Grid>
+ <WrapPanel x:Name="WorkspaceNavigation" DockPanel.Dock="Top" Visibility="Collapsed" Margin="0,0,0,8"/>
+ <Border DockPanel.Dock="Bottom" Background="{DynamicResource Panel}" Padding="12" Margin="0,14,0,0" CornerRadius="6"><DockPanel>
+  <Button DockPanel.Dock="Right" Content="Zastavit vše" Click="StopAll" Margin="10,0,0,0"/>
+  <ProgressBar x:Name="WorkProgress" DockPanel.Dock="Right" Width="140" Height="8" IsIndeterminate="True" Visibility="Collapsed" Margin="10,0"/>
+  <TextBlock x:Name="Status" Text="Připraveno. Začněte importem skladby nebo vytvořte beat." TextWrapping="Wrap" VerticalAlignment="Center" Margin="0"/>
+ </DockPanel></Border>
+ <Grid>
+ <ScrollViewer x:Name="WorkspaceScroller" Visibility="Collapsed" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"><Canvas x:Name="Workspace"/></ScrollViewer>
  <TabControl x:Name="Tabs" Background="{DynamicResource Bg}" BorderBrush="{DynamicResource Line}" Foreground="{DynamicResource Ink}">
-  <TabItem Header="01  Editor"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
-   <TextBlock Text="Tvarujte svůj zvuk" FontSize="24" FontWeight="SemiBold"/>
-   <WrapPanel><Button Content="+ Import MP3 / WAV" Click="Import"/><Button Content="Přehrát" Click="PlayEditor"/><Button Content="Export WAV" Click="ExportEditor"/><Button Content="Vrátit úpravu" Click="Undo"/></WrapPanel>
-   <TextBlock x:Name="ClipInfo" Text="Zatím není načtená žádná skladba." Foreground="{DynamicResource Muted}"/>
-   <Border Background="{DynamicResource Panel}" CornerRadius="8" Padding="8"><Canvas x:Name="Wave" Height="155" SizeChanged="WaveSizeChanged" ClipToBounds="True"/></Border>
-   <TextBlock Text="Výběr v sekundách • úpravy se použijí na vybraný úsek" Margin="0,20,0,8"/>
-   <WrapPanel><StackPanel><TextBlock Text="Od"/><TextBox x:Name="Start" Text="0"/></StackPanel><StackPanel><TextBlock Text="Do"/><TextBox x:Name="End" Text="0"/></StackPanel><StackPanel><TextBlock Text="Hlasitost (%)"/><TextBox x:Name="Gain" Text="100"/></StackPanel><StackPanel><TextBlock Text="Náběh (s)"/><TextBox x:Name="FadeIn" Text="0"/></StackPanel><StackPanel><TextBlock Text="Doznívání (s)"/><TextBox x:Name="FadeOut" Text="0"/></StackPanel></WrapPanel>
-   <CheckBox x:Name="Reverse" Content="Obrátit zvuk pozpátku"/>
-   <WrapPanel><Button Content="Použít výběr a efekty" Click="ApplyEdit"/><Button Content="Normalizovat" Click="Normalize"/><Button Content="Obnovit originál" Click="ResetClip"/></WrapPanel>
-   <TextBlock Text="Editor pracuje v mono / 44,1 kHz. Import převádí stereo na mono." Foreground="{DynamicResource Muted}"/>
+  <TabItem Header="01  Editor"><ScrollViewer VerticalScrollBarVisibility="Auto"><Grid Margin="20">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="220"/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <StackPanel>
+    <TextBlock Text="Nahrávky v projektu" FontWeight="SemiBold"/>
+    <ListBox x:Name="Library" Height="300" SelectionChanged="SelectDocument" Margin="0,0,0,10"/>
+    <Button Content="+ Import MP3 / WAV" Click="Import"/>
+    <Button Content="Odebrat nahrávku" Click="RemoveDocument" Style="{StaticResource Ghost}"/>
+   </StackPanel>
+   <StackPanel Grid.Column="2">
+    <TextBlock Text="Tvarujte svůj zvuk" FontSize="24" FontWeight="SemiBold"/>
+    <TextBlock x:Name="ClipInfo" Text="Zatím není načtená žádná skladba." Foreground="{DynamicResource Muted}"/>
+    <Border Background="{DynamicResource Panel}" CornerRadius="8" Padding="8"><Canvas x:Name="Wave" Height="155" SizeChanged="WaveSizeChanged" ClipToBounds="True" Background="Transparent" Cursor="IBeam"/></Border>
+    <DockPanel Margin="0,8,0,8"><TextBlock x:Name="PositionInfo" DockPanel.Dock="Right" Text="00:00" Margin="12,0,0,0" Foreground="{DynamicResource Muted}"/><Slider x:Name="EditorPosition" Minimum="0" Maximum="1" ValueChanged="SeekEditor"/></DockPanel>
+    <WrapPanel><Button Content="Přehrát celé" Click="PlayEditor"/><Button Content="Přehrát výběr" Click="PreviewSelection"/><Button Content="Pauza / pokračovat" Click="PausePreview" Style="{StaticResource Ghost}"/><Button Content="Export WAV / MP3" Click="ExportEditor"/></WrapPanel>
+    <TextBlock Text="Výběr v sekundách • táhněte myší přes průběh nebo zadejte čísla" Margin="0,14,0,8"/>
+    <WrapPanel><StackPanel><TextBlock Text="Od"/><TextBox x:Name="Start" Text="0"/></StackPanel><StackPanel><TextBlock Text="Do"/><TextBox x:Name="End" Text="0"/></StackPanel><StackPanel><TextBlock Text="Hlasitost (%)"/><TextBox x:Name="Gain" Text="100"/></StackPanel><StackPanel><TextBlock Text="Náběh (s)"/><TextBox x:Name="FadeIn" Text="0"/></StackPanel><StackPanel><TextBlock Text="Doznívání (s)"/><TextBox x:Name="FadeOut" Text="0"/></StackPanel></WrapPanel>
+    <CheckBox x:Name="Reverse" Content="Obrátit zvuk pozpátku"/>
+    <WrapPanel><Button Content="Oříznout na výběr + efekty" Click="ApplyEdit"/><Button Content="Smazat výběr" Click="DeleteSelection"/><Button Content="Normalizovat" Click="Normalize"/><Button Content="Vrátit úpravu" Click="Undo" Style="{StaticResource Ghost}"/><Button Content="Obnovit originál" Click="ResetClip" Style="{StaticResource Ghost}"/></WrapPanel>
+    <TextBlock Text="Stereo / 44,1 kHz. Každá nahrávka v projektu má vlastní historii úprav." Foreground="{DynamicResource Muted}"/>
+   </StackPanel>
+  </Grid></ScrollViewer></TabItem>
+  <TabItem Header="02  Beat studio"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"><StackPanel Margin="20">
+   <TextBlock Text="Od prvního kopáku k vlastnímu beatu" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="16 kroků = jeden takt. Vpravo hlasitost a tón každého nástroje." Foreground="{DynamicResource Muted}"/>
+   <WrapPanel><StackPanel><TextBlock Text="Tempo / BPM"/><TextBox x:Name="Bpm" Text="120"/></StackPanel><StackPanel><TextBlock Text="Počet taktů"/><TextBox x:Name="Bars" Text="4"/></StackPanel><CheckBox x:Name="RepeatBeat" Content="Přehrávat dokola" VerticalAlignment="Center" Margin="8,18,0,0"/></WrapPanel>
+   <Grid x:Name="Sequencer" Margin="0,12,0,24" MinWidth="900"/>
+   <WrapPanel><Button Content="Přehrát beat" Click="PlayBeat"/><Button Content="Export WAV / MP3" Click="ExportBeat"/><Button Content="Otevřít v editoru" Click="BeatToEditor"/><Button Content="Vymazat" Click="ClearBeat" Style="{StaticResource Ghost}"/></WrapPanel>
+   <WrapPanel><Button Content="Uložit vzor" Click="SaveBeat" Style="{StaticResource Ghost}"/><Button Content="Načíst vzor" Click="LoadBeat" Style="{StaticResource Ghost}"/></WrapPanel>
+   <TextBlock Text="Všechny zvuky (bicí, basa, kytara, syntezátor) jsou syntetizované přímo v C#." Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
   </StackPanel></ScrollViewer></TabItem>
-  <TabItem Header="02  Beat studio"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
-   <TextBlock Text="Od prvního kopáku k vlastnímu beatu" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="16 kroků = jeden takt. Kliknutím zapnete zvuky, celý vzor se opakuje podle počtu taktů." Foreground="{DynamicResource Muted}"/>
-   <WrapPanel><StackPanel><TextBlock Text="Tempo / BPM"/><TextBox x:Name="Bpm" Text="120"/></StackPanel><StackPanel><TextBlock Text="Počet taktů"/><TextBox x:Name="Bars" Text="4"/></StackPanel></WrapPanel>
-   <Grid x:Name="Sequencer" Margin="0,12,0,24"/>
-   <WrapPanel><Button Content="Přehrát beat" Click="PlayBeat"/><Button Content="Export WAV" Click="ExportBeat"/><Button Content="Otevřít v editoru" Click="BeatToEditor"/><Button Content="Vymazat" Click="ClearBeat"/></WrapPanel>
-   <WrapPanel><Button Content="Uložit vzor" Click="SaveBeat"/><Button Content="Načíst vzor" Click="LoadBeat"/></WrapPanel>
-   <TextBlock Text="Všechny zvuky jsou syntetizované přímo v C#. Kytara je syntetický tón, ne živá nahrávka." Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
-  </StackPanel></ScrollViewer></TabItem>
-  <TabItem Header="03  DJ stůl"><StackPanel Margin="20">
-   <TextBlock Text="Dva decky. Jeden mix." FontSize="24" FontWeight="SemiBold"/><TextBlock Text="Klávesové zkratky fungují v této záložce mimo textová pole. Změníte je v nastavení." Foreground="{DynamicResource Muted}"/>
+  <TabItem Header="03  DJ stůl"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
+   <TextBlock Text="Dva decky. Jeden mix." FontSize="24" FontWeight="SemiBold"/><TextBlock Text="Klávesové zkratky fungují na této stránce mimo textová pole. Změníte je v Nastavení." Foreground="{DynamicResource Muted}"/>
    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <GroupBox Header="DECK A"><StackPanel><TextBlock x:Name="DeckAInfo" Text="Nenahráno" TextTrimming="CharacterEllipsis"/><Button Content="Načíst skladbu A" Click="LoadA"/><Button Content="Přehrát / pauza A" Click="ToggleA"/><Button Content="Zpět na začátek A" Click="CueA"/></StackPanel></GroupBox>
-    <GroupBox Grid.Column="2" Header="DECK B"><StackPanel><TextBlock x:Name="DeckBInfo" Text="Nenahráno" TextTrimming="CharacterEllipsis"/><Button Content="Načíst skladbu B" Click="LoadB"/><Button Content="Přehrát / pauza B" Click="ToggleB"/><Button Content="Zpět na začátek B" Click="CueB"/></StackPanel></GroupBox>
+    <GroupBox Header="DECK A"><StackPanel><TextBlock x:Name="DeckAInfo" Text="Nenahráno" TextTrimming="CharacterEllipsis"/><Slider x:Name="DeckAPosition" Minimum="0" Maximum="1" ValueChanged="SeekA" Margin="0,0,0,12"/><WrapPanel><Button Content="Načíst skladbu A" Click="LoadA"/><Button Content="Přehrát / pauza" Click="ToggleA"/><Button Content="Na začátek" Click="CueA" Style="{StaticResource Ghost}"/></WrapPanel></StackPanel></GroupBox>
+    <GroupBox Grid.Column="2" Header="DECK B"><StackPanel><TextBlock x:Name="DeckBInfo" Text="Nenahráno" TextTrimming="CharacterEllipsis"/><Slider x:Name="DeckBPosition" Minimum="0" Maximum="1" ValueChanged="SeekB" Margin="0,0,0,12"/><WrapPanel><Button Content="Načíst skladbu B" Click="LoadB"/><Button Content="Přehrát / pauza" Click="ToggleB"/><Button Content="Na začátek" Click="CueB" Style="{StaticResource Ghost}"/></WrapPanel></StackPanel></GroupBox>
    </Grid>
-   <TextBlock Text="Crossfader   A ? ? B" HorizontalAlignment="Center"/><Slider x:Name="Crossfader" Minimum="0" Maximum="1" Value="0.5" ValueChanged="Crossfade" Margin="20,10,20,24"/>
+   <TextBlock Text="Crossfader   A ◄ ► B" HorizontalAlignment="Center"/><Slider x:Name="Crossfader" Minimum="0" Maximum="1" Value="0.5" ValueChanged="Crossfade" Margin="20,10,20,24"/>
    <CheckBox x:Name="LoopDecks" Content="Opakovat skladby"/>
    <TextBlock Text="Živé pady" FontSize="18"/><WrapPanel x:Name="Pads"/>
-  </StackPanel></TabItem>
+  </StackPanel></ScrollViewer></TabItem>
   <TabItem Header="04  Oddělení nástrojů"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
-   <TextBlock Text="Najdete jednotlivé vrstvy skladby" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="Demucs oddělí hlas, bicí, basu, kytaru, piano a ostatní zvuky. Výsledek závisí na nahrávce; oddělení není dokonalé. První spuštění stahuje model a může trvat nekolik minut." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
-   <WrapPanel><Button x:Name="SeparateButton" Content="Vybrat skladbu a oddělit" Click="Separate"/><Button Content="Zrušit zpracování" Click="CancelSeparation"/></WrapPanel>
-   <TextBlock Text="Vyberte hlasitosti oddělených stop. Nulová hlasitost stopu ztlumí."/>
+   <TextBlock Text="Rozdělte skladbu na nástroje" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="Lokální AI model Demucs (htdemucs_6s) oddělí hlas, bicí, basu, kytaru, piano a ostatní zvuky. Vše běží na tomto počítači, nahrávka se nikam neodesílá. První spuštění rozbalí nástroje (asi 1 GB na disku); oddělení trvá podle délky skladby a výkonu PC." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+   <WrapPanel><Button x:Name="SeparateButton" Content="Vybrat skladbu a oddělit" Click="Separate"/><Button Content="Zrušit zpracování" Click="CancelSeparation" Style="{StaticResource Ghost}"/></WrapPanel>
+   <TextBlock Text="Hlasitost jednotlivých stop. Nulová hlasitost stopu ztlumí."/>
    <StackPanel x:Name="Stems"/>
-   <WrapPanel><Button Content="Přehrát mix" Click="PlayMix"/><Button Content="Export mixu WAV" Click="ExportMix"/><Button Content="Mix do editoru" Click="MixToEditor"/></WrapPanel>
+   <WrapPanel><Button Content="Přehrát mix" Click="PlayMix"/><Button Content="Export mixu WAV / MP3" Click="ExportMix"/><Button Content="Mix do editoru" Click="MixToEditor"/><Button Content="Uložit stopy zvlášť" Click="ExportStems" Style="{StaticResource Ghost}"/></WrapPanel>
    <TextBox x:Name="SeparationLog" IsReadOnly="True" Height="150" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
   </StackPanel></ScrollViewer></TabItem>
   <TabItem Header="05  Nastavení"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
    <TextBlock Text="Studio podle vás" FontSize="24" FontWeight="SemiBold"/>
    <CheckBox x:Name="LightMode" Content="Světlý režim" Checked="ThemeChanged" Unchecked="ThemeChanged"/>
-   <CheckBox x:Name="SideMenu" Content="Navigace vlevo" Checked="LayoutChanged" Unchecked="LayoutChanged"/>
+   <CheckBox x:Name="SideMenu" Content="Menu vlevo" Checked="LayoutChanged" Unchecked="LayoutChanged"/>
    <TextBlock Text="Velikost rozhraní"/><Slider x:Name="UiScale" Minimum="0.85" Maximum="1.2" Value="1" TickFrequency="0.05" IsSnapToTickEnabled="True" ValueChanged="ScaleChanged" Width="280" HorizontalAlignment="Left" Margin="0,0,0,16"/>
-   <TextBlock Text="FFmpeg (cesta k ffmpeg.exe nebo příkaz v PATH)"/><TextBox x:Name="Ffmpeg" Text="ffmpeg"/>
-   <TextBlock Text="Python s nainstalovaným Demucs (cesta k python.exe)"/><TextBox x:Name="Python" Text="python"/>
-   <TextBlock Text="DJ zkratky • každá klávesa smí být přiřazena pouze jednou" FontWeight="SemiBold"/><WrapPanel x:Name="KeySettings"/>
+   <TextBlock Text="Vlastní rozložení: tlačítko „Vlastní rozložení“ nahoře změní stránky na okna, která můžete přesouvat, měnit jejich velikost a skrýt. Rozložení se uloží." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+   <TextBlock Text="DJ klávesy • klikněte do pole a stiskněte klávesu; každá klávesa smí být přiřazena jen jednou" FontWeight="SemiBold" Margin="0,12,0,8"/><WrapPanel x:Name="KeySettings"/>
    <Button Content="Uložit nastavení" Click="SaveSettings" HorizontalAlignment="Left"/>
-   <TextBlock Text="Podrobný postup instalace FFmpeg a Demucs je v README projektu. Bežné úpravy WAV a tvorba beatu fungují bez techto doplnku." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+  </StackPanel></ScrollViewer></TabItem>
+  <TabItem Header="06  O aplikaci"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20" MaxWidth="820" HorizontalAlignment="Left">
+   <TextBlock Text="O aplikaci a poděkování" FontSize="24" FontWeight="SemiBold"/>
+   <TextBlock Text="Z18 Audio Studio – školní projekt. Autoři: Luděk Dobrý, Josef Kupec." TextWrapping="Wrap"/>
+   <TextBlock Text="Aplikace nepoužívá žádné online služby ani API. Všechny nástroje níže jsou přibalené a běží jen na tomto počítači." TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,16"/>
+   <TextBlock Text="Demucs" FontWeight="SemiBold" FontSize="16"/>
+   <TextBlock TextWrapping="Wrap" Text="Oddělení nástrojů zajišťuje Demucs 4 (Hybrid Transformer Demucs, model htdemucs_6s) od Meta AI Research, autor Alexandre Défossez a kol. Licence MIT. github.com/facebookresearch/demucs&#10;Rouard, Massa, Défossez: Hybrid Transformers for Music Source Separation, ICASSP 2023."/>
+   <TextBlock Text="Další open-source součásti" FontWeight="SemiBold" FontSize="16" Margin="0,12,0,8"/>
+   <TextBlock TextWrapping="Wrap" Text="• PyTorch a torchaudio (BSD-3-Clause) – pytorch.org&#10;• Python 3.11 (PSF License) – python.org&#10;• FFmpeg 9 (GPL v3, build gyan.dev) – ffmpeg.org, zdrojový kód: ffmpeg.org/releases&#10;• NumPy, SymPy, Jinja2, fsspec, networkx (BSD) • soundfile + libsndfile (BSD / LGPL) • lameenc (LGPL)&#10;• OmegaConf, ANTLR, julius, dora, openunmix, einops, tqdm, PyYAML, submitit, treetable, cloudpickle, retrying&#10;• .NET a WPF (MIT) – Microsoft"/>
+   <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,12,0,0" Text="Plné texty licencí jsou ve složce notices rozbaleného balíčku (%LOCALAPPDATA%\Z18.Studio\engine) a v repozitáři projektu."/>
   </StackPanel></ScrollViewer></TabItem>
  </TabControl>
+ </Grid>
 </DockPanel>
 </Window>
