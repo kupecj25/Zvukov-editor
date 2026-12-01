@@ -1,16 +1,20 @@
-﻿# Z18 Studio v0.1.0
+﻿# Z18 Studio v0.2.0
 
-Download one EXE for your Windows computer:
+Stáhněte jeden EXE pro svůj počítač:
 
-- Z18-Studio-win-x64.exe: Intel and AMD PCs.
-- Z18-Studio-win-arm64.exe: Windows ARM PCs, including Snapdragon laptops.
+- Z18-Studio-win-x64.exe: běžné Intel/AMD počítače.
+- Z18-Studio-win-arm64.exe: Windows na ARM (AI část běží v x64 emulaci).
 
-Each EXE includes the .NET runtime. No installer or separate DLL files are required. The native runtime is extracted automatically on first launch.
+Vše je v jednom souboru: aplikace, .NET, FFmpeg, Python, PyTorch a AI model Demucs. Nic se neinstaluje a nic se neposílá na internet. Při prvním importu MP3 nebo oddělení nástrojů se lokální nástroje rozbalí do %LOCALAPPDATA%\Z18.Studio\engine (asi 1 GB).
 
-Includes audio editing and WAV export, a six-instrument beat sequencer, two DJ decks and pads, keyboard mapping, themes and layout settings.
+Novinky:
+- Oddělení skladby na hlas, bicí, basu, kytaru, piano a ostatní (Demucs htdemucs_6s), mix, render a export jednotlivých stop.
+- Import MP3 bez další instalace, export WAV i MP3.
+- Stereo editor s knihovnou nahrávek, výběrem myší, posuvníkem pozice, smazáním výběru a historií úprav.
+- Projekty .z18 se všemi nahrávkami a beatem.
+- Beat studio: hlasitost a tón každého nástroje, přehrávání dokola.
+- DJ stůl: posuvník pozice decků, 13 nastavitelných kláves.
+- Vlastní rozložení: přesouvatelná okna s měnitelnou velikostí, ukládá se.
+- Stránka O aplikaci s poděkováním a licencemi (Demucs, PyTorch, FFmpeg a další).
 
-Optional dependencies: MP3 and other compressed audio import requires FFmpeg; AI instrument separation requires Python with Demucs. These are not bundled. See the README for setup.
-
-First school-project release. Audio processing is mono 44.1 kHz. AI separation has not yet been tested end to end. Listening tests remain pending on a PC with an available audio output. These executables are not code-signed.
-
-SHA256SUMS.txt contains checksums for both downloads.
+EXE nejsou digitálně podepsané.
