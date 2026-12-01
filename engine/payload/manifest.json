@@ -1,0 +1,21 @@
+{
+  "file": "engine.zip",
+  "sha256": "efc62a391066e50eaa77efa07e80144f793330fb2cb12b8e9f47a3d5ebdfe4f8",
+  "size": 225740638,
+  "model": "htdemucs_6s",
+  "model_sha256": "34c22ccb381c6f9fdbf324f04e1e2fe21aaaf293f5ded163a162697ff9a02ddd",
+  "platform": "win-x64",
+  "python": "3.11.9",
+  "torch": "2.8.0+cpu",
+  "demucs": "4.0.1",
+  "ffmpeg": "9.0.2",
+  "sample_rate": 44100,
+  "stems": [
+    "vocals",
+    "drums",
+    "bass",
+    "guitar",
+    "piano",
+    "other"
+  ]
+}
