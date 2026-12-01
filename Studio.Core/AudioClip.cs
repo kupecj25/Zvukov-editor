@@ -10,16 +10,16 @@ public sealed record AudioClip(float[] Samples)
     public static AudioClip ReadWave(string path)
     {
         using var reader = new BinaryReader(File.OpenRead(path));
-        if (Encoding.ASCII.GetString(reader.ReadBytes(4)) != "RIFF") throw new InvalidDataException("Soubor není WAV.");
+        if (Encoding.ASCII.GetString(reader.ReadBytes(4)) != "RIFF") throw new InvalidDataException("Soubor nenÃ­ WAV.");
         reader.ReadInt32();
-        if (Encoding.ASCII.GetString(reader.ReadBytes(4)) != "WAVE") throw new InvalidDataException("Soubor není WAV.");
+        if (Encoding.ASCII.GetString(reader.ReadBytes(4)) != "WAVE") throw new InvalidDataException("Soubor nenÃ­ WAV.");
         int channels = 0, rate = 0, bits = 0, format = 0;
         byte[]? data = null;
         while (reader.BaseStream.Position + 8 <= reader.BaseStream.Length)
         {
             var id = Encoding.ASCII.GetString(reader.ReadBytes(4));
             int size = reader.ReadInt32();
-            if (size < 0 || size > reader.BaseStream.Length - reader.BaseStream.Position) throw new InvalidDataException("Poškozený WAV.");
+            if (size < 0 || size > reader.BaseStream.Length - reader.BaseStream.Position) throw new InvalidDataException("PoÅ¡kozenÃ½ WAV.");
             long next = reader.BaseStream.Position + size + (size & 1);
             if (id == "fmt " && size >= 16)
             {
@@ -30,7 +30,7 @@ public sealed record AudioClip(float[] Samples)
             reader.BaseStream.Position = next;
         }
         if (format != 1 || channels != 1 || rate != Rate || bits != 16 || data == null || data.Length % 2 != 0)
-            throw new InvalidDataException("Prímý import vyžaduje mono PCM WAV 44,1 kHz / 16 bit. Pro ostatní soubory nastavte FFmpeg.");
+            throw new InvalidDataException("PrÃ­mÃ½ import vyÅ¾aduje mono PCM WAV 44,1 kHz / 16 bit. Pro ostatnÃ­ soubory nastavte FFmpeg.");
         var samples = new float[data.Length / 2];
         for (int i = 0; i < samples.Length; i++) samples[i] = BitConverter.ToInt16(data, i * 2) / 32768f;
         return new(samples);
@@ -49,7 +49,7 @@ public sealed record AudioClip(float[] Samples)
     public AudioClip Edit(double start, double end, double gain, bool reverse, double fadeIn, double fadeOut)
     {
         if (!double.IsFinite(start) || !double.IsFinite(end) || start < 0 || end <= start || end > Duration + .001)
-            throw new ArgumentException("Výber musí ležet v nahrávce a konec musí být za zacátkem.");
+            throw new ArgumentException("VÃ½ber musÃ­ leÅ¾et v nahrÃ¡vce a konec musÃ­ bÃ½t za zacÃ¡tkem.");
         int first = Math.Clamp((int)(start * Rate), 0, Samples.Length);
         int last = Math.Clamp((int)(end * Rate), first, Samples.Length);
         var result = Samples[first..last];
@@ -83,12 +83,12 @@ public sealed class BeatPattern
     public int Bpm { get; set; } = 120;
     public int Bars { get; set; } = 4;
     public bool[][] Steps { get; set; } = Enumerable.Range(0, 6).Select(_ => new bool[16]).ToArray();
-    public static readonly string[] Names = ["Kopák", "Virbl", "Hi-hat", "Basa", "Kytara", "Syntezátor"];
+    public static readonly string[] Names = ["KopÃ¡k", "Virbl", "Hi-hat", "Basa", "Kytara", "SyntezÃ¡tor"];
 
     public AudioClip Render()
     {
         if (Bpm is < 40 or > 240 || Bars is < 1 or > 32 || Steps.Length != 6 || Steps.Any(r => r.Length != 16))
-            throw new InvalidDataException("Neplatný beat: tempo 40–240, délka 1–32 taktu, 6 × 16 kroku.");
+            throw new InvalidDataException("NeplatnÃ½ beat: tempo 40â€“240, dÃ©lka 1â€“32 taktu, 6 Ã— 16 kroku.");
         double step = 60.0 / Bpm / 4;
         var output = new float[(int)Math.Round(Bars * 16 * step * AudioClip.Rate)];
         var sounds = Enumerable.Range(0, 6).Select(Synthesize).ToArray();

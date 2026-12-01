@@ -22,3 +22,26 @@ try
     Check(rejected, "Invalid selection rejected");
 }
 finally { File.Delete(path); }
+if (args.Contains("--integration"))
+{
+    string folder = Path.Combine(Path.GetTempPath(), "Z18-check-" + Guid.NewGuid());
+    Directory.CreateDirectory(folder);
+    try
+    {
+        string input = Path.Combine(folder, "input.wav"), mp3 = Path.Combine(folder, "input.mp3");
+        BeatPattern.Synthesize(4).WriteWave(input);
+        await Z18.Studio.AudioFiles.Run("ffmpeg", ["-nostdin", "-v", "error", "-i", input, mp3], CancellationToken.None);
+        var decoded = await Z18.Studio.AudioFiles.Import(mp3, "ffmpeg", folder);
+        Check(Math.Abs(decoded.Duration - .6) < .05 && decoded.Samples.Any(s => Math.Abs(s) > .01), "Real MP3 encode and import");
+        bool failed = false;
+        try { await Z18.Studio.AudioFiles.Run("ffmpeg", ["-invalid-z18-option"], CancellationToken.None); }
+        catch (InvalidOperationException) { failed = true; }
+        Check(failed, "External tool failure reported");
+        using var cts = new CancellationTokenSource(250);
+        bool cancelled = false;
+        try { await Z18.Studio.AudioFiles.Run("ffmpeg", ["-nostdin", "-v", "error", "-re", "-f", "lavfi", "-i", "sine=frequency=440", "-f", "null", "-"], cts.Token); }
+        catch (OperationCanceledException) { cancelled = true; }
+        Check(cancelled, "External process cancellation");
+    }
+    finally { Directory.Delete(folder, true); }
+}
