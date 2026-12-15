@@ -1,4 +1,4 @@
-<Window x:Class="Z18.Studio.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Z18 • Audio Studio" Width="1240" Height="820" MinWidth="960" MinHeight="660" Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="14" PreviewKeyDown="OnKey">
+﻿<Window x:Class="Z18.Studio.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Z18 • Audio Studio" Width="1240" Height="820" MinWidth="960" MinHeight="660" Background="{DynamicResource Bg}" Foreground="{DynamicResource Ink}" FontFamily="Segoe UI" FontSize="14" PreviewKeyDown="OnKey">
 <Window.Resources>
  <SolidColorBrush x:Key="Bg" Color="#10141C"/><SolidColorBrush x:Key="Panel" Color="#1A2130"/><SolidColorBrush x:Key="Ink" Color="#EDF2FA"/><SolidColorBrush x:Key="Muted" Color="#99A9C0"/><SolidColorBrush x:Key="Line" Color="#334158"/>
  <Style TargetType="Button">
@@ -47,7 +47,8 @@
    <StackPanel>
     <TextBlock Text="Nahrávky v projektu" FontWeight="SemiBold"/>
     <ListBox x:Name="Library" Height="300" SelectionChanged="SelectDocument" Margin="0,0,0,10"/>
-    <Button Content="+ Import MP3 / WAV" Click="Import"/>
+    <Button Content="+ Import MP3 / WAV" Click="Import" ToolTip="Načte vlastní soubor z počítače."/>
+    <Button Content="Ukázková skladba" Click="LoadDemoEditor" Style="{StaticResource Ghost}" ToolTip="Vytvoří krátkou skladbu přímo v aplikaci. Nepotřebujete žádný soubor."/>
     <Button Content="Odebrat nahrávku" Click="RemoveDocument" Style="{StaticResource Ghost}"/>
    </StackPanel>
    <StackPanel Grid.Column="2">
@@ -74,8 +75,8 @@
   <TabItem Header="03  DJ stůl"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
    <TextBlock Text="Dva decky. Jeden mix." FontSize="24" FontWeight="SemiBold"/><TextBlock Text="Klávesové zkratky fungují na této stránce mimo textová pole. Změníte je v Nastavení." Foreground="{DynamicResource Muted}"/>
    <Grid><Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="20"/><ColumnDefinition/></Grid.ColumnDefinitions>
-    <GroupBox Header="DECK A"><StackPanel><TextBlock x:Name="DeckAInfo" Text="Nenahráno" TextTrimming="CharacterEllipsis"/><Slider x:Name="DeckAPosition" Minimum="0" Maximum="1" ValueChanged="SeekA" Margin="0,0,0,12"/><WrapPanel><Button Content="Načíst skladbu A" Click="LoadA"/><Button Content="Přehrát / pauza" Click="ToggleA"/><Button Content="Na začátek" Click="CueA" Style="{StaticResource Ghost}"/></WrapPanel></StackPanel></GroupBox>
-    <GroupBox Grid.Column="2" Header="DECK B"><StackPanel><TextBlock x:Name="DeckBInfo" Text="Nenahráno" TextTrimming="CharacterEllipsis"/><Slider x:Name="DeckBPosition" Minimum="0" Maximum="1" ValueChanged="SeekB" Margin="0,0,0,12"/><WrapPanel><Button Content="Načíst skladbu B" Click="LoadB"/><Button Content="Přehrát / pauza" Click="ToggleB"/><Button Content="Na začátek" Click="CueB" Style="{StaticResource Ghost}"/></WrapPanel></StackPanel></GroupBox>
+    <GroupBox Header="DECK A"><StackPanel><TextBlock x:Name="DeckAInfo" Text="Nenahráno" TextTrimming="CharacterEllipsis"/><Border Background="{DynamicResource Panel}" CornerRadius="6" Margin="0,6,0,6"><Canvas x:Name="DeckAWave" Height="60" ClipToBounds="True" SizeChanged="DeckWaveSized"/></Border><Slider x:Name="DeckAPosition" Minimum="0" Maximum="1" ValueChanged="SeekA" Margin="0,0,0,12"/><WrapPanel><Button Content="Načíst skladbu A" Click="LoadA"/><Button Content="Ukázka A" Click="DemoA" Style="{StaticResource Ghost}" ToolTip="Načte ukázkovou skladbu, soubor není potřeba."/><Button Content="Přehrát / pauza" Click="ToggleA"/><Button Content="Na začátek" Click="CueA" Style="{StaticResource Ghost}"/></WrapPanel></StackPanel></GroupBox>
+    <GroupBox Grid.Column="2" Header="DECK B"><StackPanel><TextBlock x:Name="DeckBInfo" Text="Nenahráno" TextTrimming="CharacterEllipsis"/><Border Background="{DynamicResource Panel}" CornerRadius="6" Margin="0,6,0,6"><Canvas x:Name="DeckBWave" Height="60" ClipToBounds="True" SizeChanged="DeckWaveSized"/></Border><Slider x:Name="DeckBPosition" Minimum="0" Maximum="1" ValueChanged="SeekB" Margin="0,0,0,12"/><WrapPanel><Button Content="Načíst skladbu B" Click="LoadB"/><Button Content="Ukázka B" Click="DemoB" Style="{StaticResource Ghost}" ToolTip="Načte ukázkovou skladbu, soubor není potřeba."/><Button Content="Přehrát / pauza" Click="ToggleB"/><Button Content="Na začátek" Click="CueB" Style="{StaticResource Ghost}"/></WrapPanel></StackPanel></GroupBox>
    </Grid>
    <TextBlock Text="Crossfader   A ◄ ► B" HorizontalAlignment="Center"/><Slider x:Name="Crossfader" Minimum="0" Maximum="1" Value="0.5" ValueChanged="Crossfade" Margin="20,10,20,24"/>
    <CheckBox x:Name="LoopDecks" Content="Opakovat skladby"/>
@@ -83,7 +84,7 @@
   </StackPanel></ScrollViewer></TabItem>
   <TabItem Header="04  Oddělení nástrojů"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20">
    <TextBlock Text="Rozdělte skladbu na nástroje" FontSize="24" FontWeight="SemiBold"/><TextBlock Text="Lokální AI model Demucs (htdemucs_6s) oddělí hlas, bicí, basu, kytaru, piano a ostatní zvuky. Vše běží na tomto počítači, nahrávka se nikam neodesílá. První spuštění rozbalí nástroje (asi 1 GB na disku); oddělení trvá podle délky skladby a výkonu PC." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
-   <WrapPanel><Button x:Name="SeparateButton" Content="Vybrat skladbu a oddělit" Click="Separate"/><Button Content="Zrušit zpracování" Click="CancelSeparation" Style="{StaticResource Ghost}"/></WrapPanel>
+   <WrapPanel><Button x:Name="SeparateButton" Content="Vybrat skladbu a oddělit" Click="Separate"/><Button Content="Oddělit ukázku" Click="SeparateDemo" Style="{StaticResource Ghost}" ToolTip="Vyzkouší oddělení na ukázkové skladbě."/><Button Content="Zrušit zpracování" Click="CancelSeparation" Style="{StaticResource Ghost}"/></WrapPanel>
    <TextBlock Text="Hlasitost jednotlivých stop. Nulová hlasitost stopu ztlumí."/>
    <StackPanel x:Name="Stems"/>
    <WrapPanel><Button Content="Přehrát mix" Click="PlayMix"/><Button Content="Export mixu WAV / MP3" Click="ExportMix"/><Button Content="Mix do editoru" Click="MixToEditor"/><Button Content="Uložit stopy zvlášť" Click="ExportStems" Style="{StaticResource Ghost}"/></WrapPanel>
@@ -97,6 +98,7 @@
    <TextBlock Text="Vlastní rozložení: tlačítko „Vlastní rozložení“ nahoře změní stránky na okna, která můžete přesouvat, měnit jejich velikost a skrýt. Rozložení se uloží." TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
    <TextBlock Text="DJ klávesy • klikněte do pole a stiskněte klávesu; každá klávesa smí být přiřazena jen jednou" FontWeight="SemiBold" Margin="0,12,0,8"/><WrapPanel x:Name="KeySettings"/>
    <Button Content="Uložit nastavení" Click="SaveSettings" HorizontalAlignment="Left"/>
+   <TextBlock Text="Lokální nástroje (asi 1 GB)" FontWeight="SemiBold" Margin="0,16,0,4"/><TextBlock x:Name="EngineInfo" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/><Button Content="Smazat lokální nástroje" Click="RemoveEngine" Style="{StaticResource Ghost}" HorizontalAlignment="Left" Margin="0,8,0,0"/>
   </StackPanel></ScrollViewer></TabItem>
   <TabItem Header="06  O aplikaci"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20" MaxWidth="820" HorizontalAlignment="Left">
    <TextBlock Text="O aplikaci a poděkování" FontSize="24" FontWeight="SemiBold"/>
@@ -107,6 +109,22 @@
    <TextBlock Text="Další open-source součásti" FontWeight="SemiBold" FontSize="16" Margin="0,12,0,8"/>
    <TextBlock TextWrapping="Wrap" Text="• PyTorch a torchaudio (BSD-3-Clause) – pytorch.org&#10;• Python 3.11 (PSF License) – python.org&#10;• FFmpeg 9 (GPL v3, build gyan.dev) – ffmpeg.org, zdrojový kód: ffmpeg.org/releases&#10;• NumPy, SymPy, Jinja2, fsspec, networkx (BSD) • soundfile + libsndfile (BSD / LGPL) • lameenc (LGPL)&#10;• OmegaConf, ANTLR, julius, dora, openunmix, einops, tqdm, PyYAML, submitit, treetable, cloudpickle, retrying&#10;• .NET a WPF (MIT) – Microsoft"/>
    <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,12,0,0" Text="Plné texty licencí jsou ve složce notices rozbaleného balíčku (%LOCALAPPDATA%\Z18.Studio\engine) a v repozitáři projektu."/>
+  </StackPanel></ScrollViewer></TabItem>
+  <TabItem Header="07  Nápověda"><ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel Margin="20" MaxWidth="820" HorizontalAlignment="Left">
+   <TextBlock Text="Jak začít (i bez zkušeností se zvukem)" FontSize="24" FontWeight="SemiBold"/>
+   <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,12" Text="Nepotřebujete žádný soubor ani hudební vybavení. Stačí reproduktory nebo sluchátka. Vše níže si vyzkoušíte hned."/>
+   <TextBlock Text="1. Editor" FontWeight="SemiBold" FontSize="16"/>
+   <TextBlock TextWrapping="Wrap" Text="Klikněte na „Ukázková skladba“, pak „Přehrát celé“. Myší přetáhněte přes modrý průběh zvuku – vyberete kus skladby. „Přehrát výběr“ si ho poslechnete, „Oříznout“ nechá jen výběr, „Smazat výběr“ ho vystřihne. Chybu vrátíte tlačítkem „Vrátit úpravu“."/>
+   <TextBlock Text="2. Beat studio" FontWeight="SemiBold" FontSize="16" Margin="0,12,0,0"/>
+   <TextBlock TextWrapping="Wrap" Text="Každý řádek je jeden nástroj, každý čtvereček jedna čtvrtina doby. Kliknutím čtverec zapnete a v tu chvíli zazní nástroj. Stiskněte „Přehrát beat“ a zapínejte další čtverečky. „Export“ uloží hotový beat jako WAV nebo MP3."/>
+   <TextBlock Text="3. DJ stůl" FontWeight="SemiBold" FontSize="16" Margin="0,12,0,0"/>
+   <TextBlock TextWrapping="Wrap" Text="Dva decky = dva přehrávače. Klikněte na „Ukázka A“ a „Ukázka B“, spusťte oba a posuvníkem uprostřed (crossfader) plynule přecházejte z jedné skladby do druhé. Barevné průběhy ukazují, kde ve skladbě právě jste. Pady dole jsou bicí, které zahrajete kliknutím nebo klávesou. Klávesy změníte v Nastavení."/>
+   <TextBlock Text="4. Oddělení nástrojů" FontWeight="SemiBold" FontSize="16" Margin="0,12,0,0"/>
+   <TextBlock TextWrapping="Wrap" Text="Umělá inteligence rozdělí skladbu na hlas, bicí, basu, kytaru, piano a ostatní. Vyzkoušejte „Oddělit ukázku“. Poprvé se vás aplikace zeptá na souhlas s rozbalením nástrojů (asi 1 GB). Kdykoli je smažete v Nastavení."/>
+   <TextBlock Text="Nic nevidíte nebo neslyšíte?" FontWeight="SemiBold" FontSize="16" Margin="0,12,0,0"/>
+   <TextBlock TextWrapping="Wrap" Text="Zkontrolujte, že není ve Windows ztlumený výstup. Zvuk je vidět i bez poslechu: posouvající se oranžová čára v průběhu a podsvícený krok v beatu ukazují, že přehrávání běží."/>
+   <TextBlock Text="Pojmy" FontWeight="SemiBold" FontSize="16" Margin="0,12,0,0"/>
+   <TextBlock TextWrapping="Wrap" Text="BPM = tempo (počet dob za minutu). Takt = čtyři doby. Crossfader = přechod mezi dvěma decky. Normalizovat = zesílit co nejvíc bez zkreslení. Náběh a doznívání = pozvolné zesílení na začátku a ztišení na konci."/>
   </StackPanel></ScrollViewer></TabItem>
  </TabControl>
  </Grid>

@@ -1,4 +1,4 @@
-# Z18 – Zvukový editor
+﻿# Z18 – Zvukový editor
 
 Školní projekt v C# (WPF, .NET 10) pro Windows: editor zvuku, beatové studio, DJ stůl a oddělení skladby na jednotlivé nástroje pomocí lokální AI.
 
@@ -11,7 +11,7 @@ Jeden soubor z [GitHub Releases](https://github.com/kupecj25/Zvukov-editor/relea
 - `Z18-Studio-win-x64.exe` – běžné Intel/AMD počítače
 - `Z18-Studio-win-arm64.exe` – Windows na ARM (AI část běží v x64 emulaci Windows)
 
-Instalace ani .NET nejsou potřeba. Při prvním importu MP3 nebo oddělení nástrojů se lokální nástroje rozbalí do `%LOCALAPPDATA%\Z18.Studio\engine` (asi 1 GB). EXE nejsou digitálně podepsané.
+Instalace ani .NET nejsou potřeba. Při prvním importu MP3 nebo oddělení nástrojů se aplikace zeptá na souhlas a pak rozbalí lokální nástroje do `%LOCALAPPDATA%\Z18.Studio\engine` (asi 1 GB). Smazat je lze v Nastavení. EXE nejsou digitálně podepsané.
 
 ## Funkce
 
@@ -19,6 +19,7 @@ Instalace ani .NET nejsou potřeba. Při prvním importu MP3 nebo oddělení ná
 - **Oddělení nástrojů:** Demucs `htdemucs_6s` rozdělí skladbu na hlas, bicí, basu, kytaru, piano a ostatní. Každou stopu lze přehrát samostatně, ztlumit nebo zesílit, poslat do editoru, uložit zvlášť, nebo vyrenderovat upravený mix (WAV/MP3).
 - **Beat studio:** kopák, virbl, hi-hat, basa, kytara a syntezátor, 16 kroků v taktu, hlasitost a tón každého nástroje, tempo 40–240 BPM, 1–32 taktů, přehrávání dokola se zvýrazněním kroku. Render WAV/MP3, přenos do editoru, uložení vzoru `.z18beat`.
 - **DJ stůl:** dva decky s posuvníkem pozice, přehrávání/pauza, návrat na začátek, opakování, crossfader a šest padů. Vše ovladatelné klávesami.
+- **Ukázky a nápověda:** ukázkové skladby pro editor, decky i oddělení nástrojů (bez vlastního souboru), stránka Nápověda s postupem pro začátečníky, průběh skladby na každém decku.
 - **Nastavení kláves:** 13 akcí (decky, cue, pady, crossfader, stop). Klikněte do pole a stiskněte novou klávesu.
 - **Vzhled:** tmavý a světlý režim, menu nahoře nebo vlevo, velikost rozhraní.
 - **Vlastní rozložení:** tlačítko „Vlastní rozložení“ promění stránky na okna, která lze přesouvat, měnit jejich velikost a skrývat. Rozložení se uloží a obnoví při dalším spuštění.

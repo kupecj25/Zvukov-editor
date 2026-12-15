@@ -1,4 +1,4 @@
-using System.IO;
+﻿using System.IO;
 using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
@@ -11,6 +11,9 @@ public static class LocalEngine
     const int TrailerSize = 32 + 8 + 8;
     static readonly SemaphoreSlim Gate = new(1, 1);
     static string? directory;
+    public static Func<Task<bool>>? Consent { get; set; }
+    public static string Root => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Z18.Studio", "engine");
+    public static void Forget() => directory = null;
 
     public static async Task<string> Ensure(Action<string>? progress = null, CancellationToken token = default)
     {
@@ -32,6 +35,7 @@ public static class LocalEngine
                 Validate(cache);
                 return directory = cache;
             }
+            if (Consent != null && !await Consent()) throw new OperationCanceledException("Rozbalení nástrojů nebylo povoleno.");
             progress?.Invoke("Připravuji lokální nástroje a AI model. Poprvé to může trvat několik minut…");
             string staging = cache + "-" + Guid.NewGuid().ToString("N");
             try

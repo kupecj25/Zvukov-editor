@@ -6,6 +6,7 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AssemblyName>Z18.Studio</AssemblyName>
+    <Version>0.3.0</Version>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Studio.Core/Studio.Core.csproj" /></ItemGroup>
 </Project>

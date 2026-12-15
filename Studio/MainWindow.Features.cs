@@ -1,4 +1,4 @@
-using System.Collections.ObjectModel;
+﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
 using System.IO;
 using System.Text.Json;
@@ -90,6 +90,8 @@ public partial class MainWindow
         player.MediaFailed += (_, _) => mainPlaying = false;
         deckA.MediaFailed += (_, _) => aPlaying = false;
         deckB.MediaFailed += (_, _) => bPlaying = false;
+        LocalEngine.Consent = () => Dispatcher.InvokeAsync(() => MessageBox.Show(this, "Pro oddělení nástrojů a import MP3 se do složky " + LocalEngine.Root + " rozbalí lokální nástroje (FFmpeg, Python, AI model Demucs), asi 1 GB. Nic se nestahuje z internetu ani neodesílá, vše je uvnitř tohoto EXE. Nástroje můžete kdykoli smazat v Nastavení.\n\nRozbalit teď?", "Z18 – rozbalení lokálních nástrojů", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes).Task;
+        RefreshEngineInfo();
         Closing += OnClosing;
         Closed += (_, _) => transportTimer.Stop();
         Loaded += (_, _) => { if (preferences.Workspace) ToggleWorkspace(this, new RoutedEventArgs()); };
@@ -159,6 +161,22 @@ public partial class MainWindow
             for (int col = 0; col < 16; col++) cells[row, col].IsChecked = p.Steps[row][col];
         }
     }
+    void RefreshEngineInfo()
+    {
+        long size = 0;
+        try { if (Directory.Exists(LocalEngine.Root)) size = new DirectoryInfo(LocalEngine.Root).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length); } catch (IOException) { }
+        EngineInfo.Text = size == 0 ? "Zatím nerozbaleno. Rozbalí se až při prvním importu MP3 nebo oddělení nástrojů, po vašem souhlasu. Složka: " + LocalEngine.Root : $"Rozbaleno v {LocalEngine.Root} ({size / 1048576} MB).";
+    }
+    void RemoveEngine(object sender, RoutedEventArgs e)
+    {
+        if (busy) { Status.Text = "Počkejte na dokončení operace."; return; }
+        if (!Directory.Exists(LocalEngine.Root)) { Status.Text = "Žádné lokální nástroje nejsou rozbalené."; return; }
+        if (MessageBox.Show(this, "Smazat rozbalené lokální nástroje? Při dalším importu MP3 nebo oddělení se rozbalí znovu.", "Z18", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes) return;
+        try { Directory.Delete(LocalEngine.Root, true); LocalEngine.Forget(); Status.Text = "Lokální nástroje smazány."; }
+        catch (IOException ex) { Status.Text = "Smazání se nezdařilo: " + ex.Message; }
+        catch (UnauthorizedAccessException ex) { Status.Text = "Smazání se nezdařilo: " + ex.Message; }
+        RefreshEngineInfo();
+    }
     void DeleteSelection(object sender, RoutedEventArgs e) => Guard(() => SetClip(Current().Remove(Number(Start, 0, Current().Duration), Number(End, 0, Current().Duration)), clipName));
     void PausePreview(object sender, RoutedEventArgs e)
     {
@@ -191,6 +209,7 @@ public partial class MainWindow
             UpdateSlider(EditorPosition, player);
             UpdateSlider(DeckAPosition, deckA);
             UpdateSlider(DeckBPosition, deckB);
+            MoveDeckLine(deckALine, DeckAWave, deckAClip, deckA); MoveDeckLine(deckBLine, DeckBWave, deckBClip, deckB);
             PositionInfo.Text = player.NaturalDuration.HasTimeSpan ? $"{player.Position:mm\\:ss} / {player.NaturalDuration.TimeSpan:mm\\:ss}" : "00:00";
             if (clip != null && !previewBeat && player.NaturalDuration.HasTimeSpan)
             {

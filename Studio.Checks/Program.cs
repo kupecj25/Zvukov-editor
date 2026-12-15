@@ -1,4 +1,4 @@
-using Z18.Core;
+﻿using Z18.Core;
 var path = Path.Combine(Path.GetTempPath(), Guid.NewGuid() + ".wav");
 void Check(bool condition, string name) { if (!condition) throw new Exception(name); Console.WriteLine("OK: " + name); }
 try
@@ -16,6 +16,7 @@ try
     pattern.Steps[0][0] = true; pattern.Steps[3][4] = true;
     var beat = pattern.Render();
     Check(beat.Duration == 8 && beat.Samples.Any(s => s != 0) && beat.Samples.All(s => Math.Abs(s) <= 1), "Beat duration, signal and headroom");
+    foreach (int v in new[] { 0, 1 }) { var d = DemoSongs.Create(v); Check(d.Duration > 15 && d.Channels == 2 && d.Samples.Any(x => Math.Abs(x) > .1f) && d.Samples.All(x => Math.Abs(x) <= 1), "Demo song " + v); }
     Check(AudioClip.Mix([clip, clip], [1, 0]).Samples.Length == 4, "Mix length");
     bool rejected = false;
     try { source.Edit(.5, .1, 1, false, 0, 0); } catch (ArgumentException) { rejected = true; }
